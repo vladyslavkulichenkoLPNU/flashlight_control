@@ -1,23 +1,46 @@
 package com.example.flashlight_control
 
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-
-/*
- * This demonstrates a simple unit test of the Kotlin portion of this plugin's implementation.
- *
- * Once you have built the plugin's example app, you can run these tests from the command
- * line by running `./gradlew testDebugUnitTest` in the `example/android/` directory, or
- * you can run them directly from IDEs that support JUnit such as Android Studio.
- */
+import kotlin.test.assertTrue
 
 internal class FlashlightControlPluginTest {
     @Test
-    fun getPlatformVersion_returnsExpectedValue() {
+    fun onMethodCall_toggleWithoutContext_reportsPluginNotAttached() {
         val plugin = FlashlightControlPlugin()
+        var errorCode: String? = null
 
-        val result = plugin.getPlatformVersion()
+        val result = object : MethodChannel.Result {
+            override fun success(result: Any?) = Unit
+            override fun error(code: String, message: String?, details: Any?) {
+                errorCode = code
+            }
 
-        assertEquals("Android " + android.os.Build.VERSION.RELEASE, result)
+            override fun notImplemented() = Unit
+        }
+
+        plugin.onMethodCall(MethodCall(FlashlightControlPlugin.METHOD_TOGGLE, null), result)
+
+        assertEquals(FlashlightControlPlugin.ERROR_PLUGIN_NOT_ATTACHED, errorCode)
+    }
+
+    @Test
+    fun onMethodCall_unknownMethod_reportsNotImplemented() {
+        val plugin = FlashlightControlPlugin()
+        var wasNotImplemented = false
+
+        val result = object : MethodChannel.Result {
+            override fun success(result: Any?) = Unit
+            override fun error(code: String, message: String?, details: Any?) = Unit
+            override fun notImplemented() {
+                wasNotImplemented = true
+            }
+        }
+
+        plugin.onMethodCall(MethodCall("unknownMethod", null), result)
+
+        assertTrue(wasNotImplemented)
     }
 }
