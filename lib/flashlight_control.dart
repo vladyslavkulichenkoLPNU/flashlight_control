@@ -1,8 +1,14 @@
+import 'package:flashlight_control/flashlight_control_platform_interface.dart';
 
-import 'flashlight_control_platform_interface.dart';
+export 'package:flashlight_control/flashlight_control_platform_interface.dart';
+export 'package:flashlight_control/src/flashlight_exception.dart';
 
-class FlashlightControl {
-  Future<String?> getPlatformVersion() {
-    return FlashlightControlPlatform.instance.getPlatformVersion();
+abstract final class FlashlightControl {
+  static Future<bool> toggle() {
+    return FlashlightControlPlatform.instance.toggle();
+  }
+
+  static Future<void> turnOff() {
+    return FlashlightControlPlatform.instance.turnOff();
   }
 }
